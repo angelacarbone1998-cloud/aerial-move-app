@@ -12,10 +12,10 @@
   <meta http-equiv="Expires" content="0">
   <link rel="apple-touch-icon" href="https://ztskaqyudcamdailxdef.supabase.co/functions/v1/aerial-move?asset=app-icon-v2">
   <link rel="icon" type="image/png" href="https://ztskaqyudcamdailxdef.supabase.co/functions/v1/aerial-move?asset=app-icon-v2">
-  <link rel="manifest" href="manifest.webmanifest?v=2026.12.06.91">
+  <link rel="manifest" href="manifest.webmanifest?v=2026.12.06.92">
   <title>Aerial Move</title>
-  <link rel="stylesheet" href="booking-calendar.css?v=2026.12.06.91">
-  <script src="booking-calendar.js?v=2026.12.06.91" defer></script>
+  <link rel="stylesheet" href="booking-calendar.css?v=2026.12.06.92">
+  <script src="booking-calendar.js?v=2026.12.06.92" defer></script>
   <style>
     :root{--ink:#281721;--wine:#311725;--pink:#e64286;--paper:#fffafd;--line:#eadfe6;--muted:#766b72;--good:#198258}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}
@@ -41,7 +41,7 @@
 <body>
   <div id="root"></div>
   <script>
-    const APP_VERSION='2026.12.06.91';
+    const APP_VERSION='2026.12.06.92';
     const STORAGE_KEY='aerial_move_session_v2';
     const state={role:'atlete',mode:'login',token:localStorage.getItem(STORAGE_KEY)||sessionStorage.getItem(STORAGE_KEY)||'',profile:null,tab:'home',athletes:[],editing:null,summary:null};
     let quickPaymentContext={athleteId:null,fromAthlete:false,dirty:false};
@@ -268,11 +268,6 @@
         "time": "20:00–21:00",
         "activity": "Bungee Fitness",
         "instructor": "ANGELA"
-      },
-      {
-        "time": "21:00–22:00",
-        "activity": "Pole Dance",
-        "instructor": "ANGELA"
       }
     ],
     [
@@ -290,6 +285,11 @@
         "time": "18:00–19:30",
         "activity": "Move Lab",
         "instructor": "DEBORA"
+      },
+      {
+        "time": "19:00–20:15",
+        "activity": "Pole Dance",
+        "instructor": "ANGELA"
       },
       {
         "time": "20:00–21:30",
@@ -338,8 +338,13 @@
     ],
     [
       {
+        "time": "16:00–17:30",
+        "activity": "Pole Dance",
+        "instructor": "ANGELA"
+      },
+      {
         "time": "17:00–18:30",
-        "activity": "Pole Dance e Cerchio aereo Adulti",
+        "activity": "Cerchio aereo Adulti",
         "instructor": "ANGELA e MARTINA"
       },
       {
