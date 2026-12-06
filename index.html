@@ -12,10 +12,10 @@
   <meta http-equiv="Expires" content="0">
   <link rel="apple-touch-icon" href="https://ztskaqyudcamdailxdef.supabase.co/functions/v1/aerial-move?asset=app-icon-v2">
   <link rel="icon" type="image/png" href="https://ztskaqyudcamdailxdef.supabase.co/functions/v1/aerial-move?asset=app-icon-v2">
-  <link rel="manifest" href="manifest.webmanifest?v=2026.12.06.90">
+  <link rel="manifest" href="manifest.webmanifest?v=2026.12.06.91">
   <title>Aerial Move</title>
-  <link rel="stylesheet" href="booking-calendar.css?v=2026.12.06.90">
-  <script src="booking-calendar.js?v=2026.12.06.90" defer></script>
+  <link rel="stylesheet" href="booking-calendar.css?v=2026.12.06.91">
+  <script src="booking-calendar.js?v=2026.12.06.91" defer></script>
   <style>
     :root{--ink:#281721;--wine:#311725;--pink:#e64286;--paper:#fffafd;--line:#eadfe6;--muted:#766b72;--good:#198258}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}
@@ -41,7 +41,7 @@
 <body>
   <div id="root"></div>
   <script>
-    const APP_VERSION='2026.12.06.90';
+    const APP_VERSION='2026.12.06.91';
     const STORAGE_KEY='aerial_move_session_v2';
     const state={role:'atlete',mode:'login',token:localStorage.getItem(STORAGE_KEY)||sessionStorage.getItem(STORAGE_KEY)||'',profile:null,tab:'home',athletes:[],editing:null,summary:null};
     let quickPaymentContext={athleteId:null,fromAthlete:false,dirty:false};
@@ -184,63 +184,248 @@
     async function loadMetrics(){try{const data=await server('metrics');document.getElementById('metric-athletes').textContent=data.athletes;document.getElementById('metric-subs').textContent=data.subscriptions;document.getElementById('metric-medical').textContent=data.medical}catch{}}
     const calendarDays=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
     const calendarRooms={
-      room1:[
-        [
-          {time:'13:30–14:30',activity:'Pilates Reformer',instructor:'ANGELA'},
-          {time:'17:15–18:15',activity:'Pilates',instructor:'ROSI'},
-          {time:'18:15–19:15',activity:'Pilates',instructor:'ROSI'},
-          {time:'19:15–20:15',activity:'Pilates',instructor:'ROSI'}
-        ],
-        [{time:'13:30–14:30',activity:'Bungee Fitness',instructor:'ANGELA'}],
-        [{time:'13:30–14:30',activity:'Pilates Reformer',instructor:'ANGELA'}],
-        [{time:'13:30–14:30',activity:'Bungee Fitness',instructor:'ANGELA'}],
-        [
-          {time:'17:15–18:15',activity:'Pilates',instructor:'ROSI'},
-          {time:'18:15–19:15',activity:'Pilates',instructor:'ROSI'},
-          {time:'19:15–20:15',activity:'Pilates',instructor:'ROSI'}
-        ],
-        []
-      ],
-      room2:[
-        [
-          {time:'18:15–19:30',activity:'Cerchio aereo N.A.',instructor:'MARTINA'},
-          {time:'19:30–20:30',activity:'Cerchio aereo A',instructor:'ANGELA'},
-          {time:'20:30–21:30',activity:'Bungee Fitness',instructor:'ANGELA'}
-        ],
-        [
-          {time:'17:15–18:15',activity:'Mini Move',instructor:'ANGELA'},
-          {time:'17:15–18:15',activity:'Tessuto aereo',instructor:'ITALIA'},
-          {time:'18:00–19:30',activity:'Move Lab',instructor:'DEBORA'},
-          {time:'20:00–21:30',activity:'Cerchio aereo A',instructor:'ANGELA',note:'Solo preparazione gara'}
-        ],
-        [
-          {time:'17:30–18:30',activity:'Hip Hop',instructor:'ANDREA'},
-          {time:'18:30–20:00',activity:'Cerchio aereo A',instructor:'ANGELA'},
-          {time:'20:00–21:00',activity:'Bungee Fitness',instructor:'ANGELA'}
-        ],
-        [
-          {time:'17:00–18:00',activity:'Mini Move',instructor:'ANGELA'},
-          {time:'17:00–18:00',activity:'Tessuto aereo',instructor:'ITALIA'},
-          {time:'18:15–19:30',activity:'Cerchio aereo N.A.',instructor:'ITALIA'},
-          {time:'21:00–22:00',activity:'Amaca Aerea',instructor:'ANGELA'}
-        ],
-        [
-          {time:'17:00–18:15',activity:'Attrezzi vari',instructor:'MARTINA'},
-          {time:'18:15–20:00',activity:'Move Lab',note:'Anche per i gruppi Cerchio N.A. e A.'}
-        ],
-        [
-          {time:'15:00–17:00',activity:'Hip Hop',instructor:'ANDREA'},
-          {time:'15:00–17:00',activity:'Cerchio aereo A',note:'Solo preparazione gara · Palestra scolastica'}
-        ]
-      ]
-    };
+  "room1": [
+    [
+      {
+        "time": "13:30–14:30",
+        "activity": "Pilates Reformer",
+        "instructor": "ANGELA"
+      },
+      {
+        "time": "17:15–18:15",
+        "activity": "Pilates",
+        "instructor": "ROSI"
+      },
+      {
+        "time": "18:15–19:15",
+        "activity": "Pilates",
+        "instructor": "ROSI"
+      },
+      {
+        "time": "19:15–20:15",
+        "activity": "Pilates",
+        "instructor": "ROSI"
+      }
+    ],
+    [
+      {
+        "time": "13:30–14:30",
+        "activity": "Bungee Fitness",
+        "instructor": "ANGELA"
+      }
+    ],
+    [
+      {
+        "time": "13:30–14:30",
+        "activity": "Pilates Reformer",
+        "instructor": "ANGELA"
+      }
+    ],
+    [
+      {
+        "time": "13:30–14:30",
+        "activity": "Bungee Fitness",
+        "instructor": "ANGELA"
+      }
+    ],
+    [
+      {
+        "time": "13:30–14:30",
+        "activity": "Pilates Reformer",
+        "instructor": "ANGELA"
+      },
+      {
+        "time": "17:15–18:15",
+        "activity": "Pilates",
+        "instructor": "ROSI"
+      },
+      {
+        "time": "18:15–19:15",
+        "activity": "Pilates",
+        "instructor": "ROSI"
+      },
+      {
+        "time": "19:15–20:15",
+        "activity": "Pilates",
+        "instructor": "ROSI"
+      }
+    ],
+    []
+  ],
+  "room2": [
+    [
+      {
+        "time": "17:15–18:30",
+        "activity": "Cerchio aereo N.A.",
+        "instructor": "MARTINA"
+      },
+      {
+        "time": "18:30–20:00",
+        "activity": "Cerchio aereo A",
+        "instructor": "ANGELA"
+      },
+      {
+        "time": "20:00–21:00",
+        "activity": "Bungee Fitness",
+        "instructor": "ANGELA"
+      },
+      {
+        "time": "21:00–22:00",
+        "activity": "Pole Dance",
+        "instructor": "ANGELA"
+      }
+    ],
+    [
+      {
+        "time": "17:00–18:00",
+        "activity": "Mini Move",
+        "instructor": "ANGELA"
+      },
+      {
+        "time": "17:00–18:00",
+        "activity": "Tessuto aereo",
+        "instructor": "ITALIA"
+      },
+      {
+        "time": "18:00–19:30",
+        "activity": "Move Lab",
+        "instructor": "DEBORA"
+      },
+      {
+        "time": "20:00–21:30",
+        "activity": "Cerchio aereo A",
+        "note": "Solo preparazione gara · Palestra scolastica"
+      }
+    ],
+    [
+      {
+        "time": "17:00–18:30",
+        "activity": "Hip Hop",
+        "instructor": "ROBERTO"
+      },
+      {
+        "time": "18:30–20:00",
+        "activity": "Cerchio aereo A",
+        "instructor": "ANGELA"
+      },
+      {
+        "time": "20:00–21:00",
+        "activity": "Bungee Fitness",
+        "instructor": "ANGELA"
+      }
+    ],
+    [
+      {
+        "time": "17:00–18:00",
+        "activity": "Mini Move",
+        "instructor": "ANGELA"
+      },
+      {
+        "time": "17:00–18:00",
+        "activity": "Tessuto aereo",
+        "instructor": "ITALIA"
+      },
+      {
+        "time": "18:15–19:30",
+        "activity": "Cerchio aereo N.A.",
+        "instructor": "ITALIA"
+      },
+      {
+        "time": "21:00–22:00",
+        "activity": "Amaca Aerea",
+        "instructor": "ANGELA"
+      }
+    ],
+    [
+      {
+        "time": "17:00–18:30",
+        "activity": "Pole Dance e Cerchio aereo Adulti",
+        "instructor": "ANGELA e MARTINA"
+      },
+      {
+        "time": "18:30–20:00",
+        "activity": "Move Lab",
+        "instructor": "MARTINA"
+      }
+    ],
+    [
+      {
+        "time": "15:00–17:00",
+        "activity": "Hip Hop",
+        "instructor": "ANDREA"
+      },
+      {
+        "time": "15:00–17:00",
+        "activity": "Cerchio aereo A",
+        "note": "Solo preparazione gara · Palestra scolastica"
+      }
+    ]
+  ]
+};
     const externalCalendar=[
-      {place:'San Chirico',day:'Lunedì',lessons:[{time:'16:30–17:30',activity:'Cerchio Aereo'},{time:'17:30–18:30',activity:'Cerchio Aereo'}]},
-      {place:'Spinoso',day:'Martedì',lessons:[{time:'20:00–21:00',activity:'Pilates'},{time:'21:00–22:00',activity:'Pilates'}]},
-      {place:'Spinoso',day:'Giovedì',lessons:[{time:'18:30–19:30',activity:'Pilates'},{time:'19:30–20:30',activity:'Pilates'}]},
-      {place:'Grumento Nova',day:'Martedì',lessons:[{time:'18:00–19:00',activity:'Pilates'}]},
-      {place:'Grumento Nova',day:'Giovedì',lessons:[{time:'18:30–19:30',activity:'Pilates'}]}
-    ];
+  {
+    "place": "San Chirico",
+    "day": "Lunedì",
+    "lessons": [
+      {
+        "time": "16:30–17:30",
+        "activity": "Cerchio Aereo"
+      },
+      {
+        "time": "17:30–18:30",
+        "activity": "Cerchio Aereo"
+      }
+    ]
+  },
+  {
+    "place": "Grumento Nova",
+    "day": "Martedì",
+    "lessons": [
+      {
+        "time": "18:00–19:00",
+        "activity": "Pilates"
+      }
+    ]
+  },
+  {
+    "place": "Grumento Nova",
+    "day": "Giovedì",
+    "lessons": [
+      {
+        "time": "18:30–19:30",
+        "activity": "Pilates"
+      }
+    ]
+  },
+  {
+    "place": "Spinoso",
+    "day": "Martedì",
+    "lessons": [
+      {
+        "time": "20:00–21:00",
+        "activity": "Pilates"
+      },
+      {
+        "time": "21:00–22:00",
+        "activity": "Pilates"
+      }
+    ]
+  },
+  {
+    "place": "Spinoso",
+    "day": "Giovedì",
+    "lessons": [
+      {
+        "time": "18:30–19:30",
+        "activity": "Pilates"
+      },
+      {
+        "time": "19:30–20:30",
+        "activity": "Pilates"
+      }
+    ]
+  }
+];
     function calendarLesson(lesson){const details=[lesson.time,lesson.instructor].filter(Boolean).join(' · ');return '<span class="slot" style="margin-bottom:6px">'+esc(lesson.activity)+'<small>'+esc(details)+'</small>'+(lesson.note?'<small style="margin-top:4px;font-weight:600;white-space:normal">'+esc(lesson.note)+'</small>':'')+'</span>'}
     function calendarDay(lessons){return lessons.length?'<div style="display:grid;gap:2px">'+lessons.map(calendarLesson).join('')+'</div>':'<span class="muted">—</span>'}
     function renderCalendar(){
