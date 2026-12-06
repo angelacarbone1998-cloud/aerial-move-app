@@ -1,4 +1,4 @@
-const APP_VERSION = '2026.11.29.89';
+const APP_VERSION = '2026.12.06.90';
 
 self.addEventListener('install', () => self.skipWaiting());
 

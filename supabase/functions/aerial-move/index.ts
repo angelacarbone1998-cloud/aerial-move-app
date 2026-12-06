@@ -15,6 +15,11 @@ const SESSION_SECONDS = 60 * 60 * 12;
 const REMEMBERED_SESSION_SECONDS = 60 * 60 * 24 * 90;
 // Dal 9 novembre 2026, la prima lezione Pilates di ogni nuova atleta è una prova e non consuma il pacchetto.
 const PILATES_TRIAL_START_DATE = "2026-11-09";
+const EXTRA_HOOP_ACTIVITY = "Cerchio aereo agonista";
+function isExtraHoop(activity) { return activity === EXTRA_HOOP_ACTIVITY; }
+function bookingActivityGroup(activity) {
+  return isExtraHoop(activity) ? "hoop" : ["Bungee Fitness", "Bungee Fly"].includes(activity) ? "bungee" : "pilates";
+}
 const ALLOWED_ORIGINS = new Set(["https://angelacarbone1998-cloud.github.io"]);
 const APP_ICON_BASE64 = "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";
 
@@ -1048,12 +1053,17 @@ async function handlePost(request) {
       const startTime = cleanTime(slot.startTime);
       const endTime = cleanTime(slot.endTime);
       const location = cleanText(slot.location, 160) || "Aerial Move · Villa d’Agri";
-      const activity = ["Pilates", "Pilates Reformer", "Bungee Fitness"].includes(slot.activity) ? slot.activity : "Pilates";
+      const activity = ["Pilates", "Pilates Reformer", "Bungee Fitness", EXTRA_HOOP_ACTIVITY].includes(slot.activity) ? slot.activity : "Pilates";
       if (!sessionDate || sessionDate < italyClock().date) throw new Error("La data di ogni lezione deve essere oggi o futura.");
       if (!startTime || !endTime || endTime <= startTime) throw new Error("L’orario di fine deve essere successivo all’orario di inizio.");
-      return { session_date: sessionDate, start_time: startTime, end_time: endTime, time_slot: `${startTime}–${endTime}`, location, activity, capacity: 5, published_at: new Date().toISOString() };
+      return { session_date: sessionDate, start_time: startTime, end_time: endTime, time_slot: `${startTime}–${endTime}`, location, activity, capacity: isExtraHoop(activity) ? null : 5, published_at: new Date().toISOString() };
     });
     if (new Set(slots.map((slot) => `${slot.session_date}|${slot.time_slot}`)).size !== slots.length) return json({ error: "Hai inserito due volte la stessa lezione." }, 400);
+    const dates = [...new Set(slots.map((slot) => slot.session_date))];
+    const existingSessions = await serverFetch(`/rest/v1/pilates_sessions?session_date=in.(${dates.join(",")})&select=session_date,time_slot,activity`);
+    if (slots.some((slot) => existingSessions.some((existing) => existing.session_date === slot.session_date && existing.time_slot === slot.time_slot && existing.activity !== slot.activity))) {
+      return json({ error: "Esiste già un altro corso nello stesso turno: scegli un orario diverso senza sovrascrivere le prenotazioni." }, 409);
+    }
     const saved = await serverFetch("/rest/v1/pilates_sessions?on_conflict=session_date%2Ctime_slot", {
       method: "POST",
       headers: { Prefer: "resolution=merge-duplicates,return=representation" },
@@ -1068,13 +1078,15 @@ async function handlePost(request) {
     }, {} as Record<string, { date: string; location: string; times: string[] }>);
     const summaries = Object.values(grouped).map((group) => `${formatter.format(new Date(`${group.date}T12:00:00Z`))}, ${group.location}: ${group.times.join(", ")}`);
     const remaining = Math.max(0, summaries.length - 4);
-    const body = `Nuova programmazione Pilates: ${summaries.slice(0, 4).join("; ")}${remaining ? `; e altre ${remaining} date` : ""}. Massimo 5 posti per turno.`;
+    const hasExtraHoop = slots.some((slot) => isExtraHoop(slot.activity));
+    const title = hasExtraHoop ? "Nuove lezioni e turni straordinari" : "Nuovi turni Pilates";
+    const body = `Nuova programmazione: ${[...new Set(slots.map((slot) => slot.activity))].join(", ")}. ${summaries.slice(0, 4).join("; ")}${remaining ? `; e altre ${remaining} date` : ""}.${hasExtraHoop ? " Le lezioni extra di Cerchio agonistico non hanno limite di posti." : " Massimo 5 posti per turno."}`;
     const created = await serverFetch("/rest/v1/app_notifications", {
       method: "POST",
       headers: { Prefer: "return=representation" },
-      body: JSON.stringify({ audience: "atlete", title: "Nuovi turni Pilates", body, target_url: "?open=pilates" }),
+      body: JSON.stringify({ audience: "atlete", title, body, target_url: "?open=pilates" }),
     });
-    const notification = created?.[0] || { title: "Nuovi turni Pilates", body, target_url: "?open=pilates" };
+    const notification = created?.[0] || { title, body, target_url: "?open=pilates" };
     let delivery = { sent: 0, failed: 0 };
     try {
       delivery = await sendPushNotification({ title: notification.title, body: notification.body, url: APP_URL + "?open=pilates", tag: `pilates-${slots[0].session_date}` });
@@ -1123,7 +1135,7 @@ async function handlePost(request) {
       const count = rows.filter((row) => row.time_slot === time_slot).length + guestBookings.filter((row) => Number(row.session_id) === Number(sessionRow.id)).length;
       const bookingWindow = pilatesBookingWindow(bookingDate, time_slot);
       const alreadyBooked = Boolean(athleteId && rows.some((row) => row.athlete_id === athleteId && row.time_slot === time_slot));
-      return { id: sessionRow.id, time_slot, location: sessionRow.location, activity: sessionRow.activity, capacity: sessionRow.capacity, count, remaining: Math.max(0, Number(sessionRow.capacity) - count), booking_open: bookingWindow.open, booking_deadline: bookingWindow.deadline, already_booked: alreadyBooked };
+      return { id: sessionRow.id, time_slot, location: sessionRow.location, activity: sessionRow.activity, capacity: sessionRow.capacity, count, remaining: sessionRow.capacity === null ? null : Math.max(0, Number(sessionRow.capacity) - count), booking_open: bookingWindow.open, booking_deadline: bookingWindow.deadline, already_booked: alreadyBooked };
     });
     return json({ bookingDate, slots });
   }
@@ -1138,11 +1150,14 @@ async function handlePost(request) {
     if (!availableSessions.length) return json({ error: "Questo turno non è disponibile." }, 404);
     const sessionActivity = availableSessions[0].activity || "Pilates";
     const isBungee = sessionActivity === "Bungee Fitness";
+    const isHoop = isExtraHoop(sessionActivity);
     const athletes = await serverFetch("/rest/v1/athletes?membership_code=eq." + encodeURIComponent(code) + "&active=eq.true&select=id,full_name,activity,pilates_base_started_on,pilates_plus_started_on,bungee_fly_started_on&limit=1");
     const athlete = athletes?.[0];
     if (!athlete) return json({ error: "Codice tessera non trovato." }, 404);
     const athleteActivities = csvList(athlete.activity);
-    const eligible = isBungee
+    const eligible = isHoop
+      ? athleteActivities.some((value) => ["cerchio aereo agonista", "cerchio aereo agonista + move lab"].includes(value.toLocaleLowerCase("it")))
+      : isBungee
       ? athleteActivities.some((value) => ["bungee fly", "bungee fitness"].includes(value.toLocaleLowerCase("it")))
       : athleteActivities.some((value) => value.toLocaleLowerCase("it").startsWith("pilates"));
     if (!eligible) return json({ error: `Questo codice tessera non risulta iscritto a ${sessionActivity}.` }, 400);
@@ -1154,14 +1169,14 @@ async function handlePost(request) {
     ]);
     const enrichedBookings = enrichBookingsWithActivities(existingBookings, allSessions);
     const existing = existingBookings.find((row) => row.booking_date === bookingDate && row.time_slot === timeSlot);
-    const previousSameDay = enrichedBookings.find((row) => row.booking_date === bookingDate && row.time_slot !== timeSlot && bookingMatchesPackage(row, isBungee ? "Bungee Fly" : "Pilates Plus"));
+    const previousSameDay = enrichedBookings.find((row) => row.booking_date === bookingDate && row.time_slot !== timeSlot && bookingActivityGroup(row.activity) === bookingActivityGroup(sessionActivity));
     const confirmation = { booking_date: bookingDate, time_slot: timeSlot, activity: sessionActivity };
     if (existing) return json({ ok: true, alreadyBooked: true, booking: { ...confirmation, id: existing.id } });
     if (!pilatesBookingWindow(bookingDate, timeSlot).open) {
       return json({ error: "Le prenotazioni chiudono due ore prima dell’allenamento.", code: "BOOKING_CLOSED" }, 409);
     }
     const packages = subscriptionPackages(athlete, enrichedBookings, attendance, payments);
-    const selectedPackage = packages.find((item) => isBungee ? item.activity === "Bungee Fly" : item.activity.startsWith("Pilates"));
+    const selectedPackage = isHoop ? null : packages.find((item) => isBungee ? item.activity === "Bungee Fly" : item.activity.startsWith("Pilates"));
     if (selectedPackage && !selectedPackage.needs_start && !previousSameDay && (selectedPackage.expired || bookingDate > selectedPackage.expires_on || bookingDate < selectedPackage.starts_on)) {
       return json({ error: `Il pacchetto ${selectedPackage.activity} è terminato oppure è scaduto il periodo acquistato.` }, 409);
     }
@@ -1190,7 +1205,9 @@ async function handlePost(request) {
         // La prima lezione conteggiata resta comunque la data di inizio di riserva.
       }
     }
-    const registeredActivity = isBungee
+    const registeredActivity = isHoop
+      ? (athleteActivities.find((value) => value.toLocaleLowerCase("it").startsWith("cerchio aereo agonista")) || EXTRA_HOOP_ACTIVITY)
+      : isBungee
       ? (athleteActivities.find((value) => ["bungee fly", "bungee fitness"].includes(value.toLocaleLowerCase("it"))) || "Bungee Fly")
       : (athleteActivities.find((value) => value.toLocaleLowerCase("it").startsWith("pilates")) || "Pilates Base");
     try {
@@ -1273,15 +1290,20 @@ async function handlePost(request) {
     const booking = rows?.[0];
     if (!booking) return json({ error: "Prenotazione non trovata." }, 404);
     if (!bookingChangeWindow(booking.booking_date, booking.time_slot)) return json({ error: "La prenotazione non può più essere annullata: mancano meno di tre ore all’inizio." }, 409);
+    const bookedSessions = await serverFetch(`/rest/v1/pilates_sessions?session_date=eq.${booking.booking_date}&time_slot=eq.${encodeURIComponent(booking.time_slot)}&select=activity&limit=1`);
+    const cancelledCourse = bookedSessions?.[0]?.activity || "Pilates";
+    const group = bookingActivityGroup(cancelledCourse);
+    const cancelledActivity = csvList(athlete.activity).find((value) => group === "hoop"
+      ? value.toLocaleLowerCase("it").startsWith("cerchio aereo agonista")
+      : group === "bungee" ? value.toLocaleLowerCase("it").startsWith("bungee") : value.toLocaleLowerCase("it").startsWith("pilates")) || cancelledCourse;
     await serverFetch(`/rest/v1/pilates_bookings?id=eq.${id}&athlete_id=eq.${cleanUuid(athlete.id)}`, { method: "DELETE" });
-    const cancelledPilatesActivity = csvList(athlete.activity).find((value) => value.toLocaleLowerCase("it").startsWith("pilates")) || "Pilates Base";
-    await notifyInstructors({
-      title: "Prenotazione Pilates annullata",
+    try { await notifyInstructors({
+      title: `Prenotazione ${cancelledCourse} annullata`,
       body: `${athlete.full_name || "Un’atleta"} ha annullato il ${booking.booking_date} · ${booking.time_slot}.`,
       url: "?open=pilates",
-      tag: `annullo-pilates-${booking.booking_date}-${booking.time_slot}`,
-      activities: [cancelledPilatesActivity],
-    });
+      tag: `annullo-${group}-${booking.booking_date}-${booking.time_slot}`,
+      activities: [cancelledActivity],
+    }); } catch { console.error("Cancellation saved; instructor notification failed"); }
     return json({ ok: true });
   }
 
@@ -1436,3 +1458,4 @@ Deno.serve(async (request) => {
     return withCors(request, json({ error: "Operazione non riuscita." }, 400));
   }
 });
+
