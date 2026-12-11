@@ -420,6 +420,20 @@ function bookingChangeWindow(bookingDate, bookingTime, cutoffMinutes = 180) {
   return minutesUntilStart > cutoffMinutes;
 }
 
+function privateLessonRule(date, time, duration) {
+  if (!date || date < "2027-01-01" || ![1,2,3,4,5].includes(new Date(`${date}T12:00:00Z`).getUTCDay())) return "Le lezioni private sono disponibili da gennaio 2027, dal lunedì al venerdì.";
+  if (![30,60,90,120].includes(duration)) return "Scegli una durata di 30, 60, 90 o 120 minuti.";
+  const start = Number(String(time).slice(0,2))*60 + Number(String(time).slice(3,5));
+  if (!/^\d{2}:\d{2}$/.test(String(time)) || start < 600 || start + duration > 720 || start % 30 !== 0) return "La lezione deve iniziare e terminare tra le 10:00 e le 12:00.";
+  return null;
+}
+function privateLessonTime(row) {
+  const start = String(row.booking_time || "").slice(0,5), duration = Number(row.duration_minutes);
+  if (!duration) return start;
+  const end = Number(start.slice(0,2))*60+Number(start.slice(3,5))+duration;
+  return `${start}–${String(Math.floor(end/60)).padStart(2,"0")}:${String(end%60).padStart(2,"0")}`;
+}
+
 function addMonths(dateString, months) {
   if (!dateString) return null;
   const date = new Date(`${dateString}T12:00:00Z`);
@@ -1267,13 +1281,13 @@ async function handlePost(request) {
     const today = italyClock().date;
     const [pilates, privateLessons, sessions] = await Promise.all([
       serverFetch(`/rest/v1/pilates_bookings?athlete_id=eq.${cleanUuid(athlete.id)}&booking_date=gte.${today}&select=id,booking_date,time_slot&order=booking_date.asc,time_slot.asc`),
-      serverFetch(`/rest/v1/private_lesson_bookings?athlete_id=eq.${cleanUuid(athlete.id)}&booking_date=gte.${today}&select=id,booking_date,booking_time,activity&order=booking_date.asc,booking_time.asc`),
+      serverFetch(`/rest/v1/private_lesson_bookings?athlete_id=eq.${cleanUuid(athlete.id)}&booking_date=gte.${today}&select=id,booking_date,booking_time,duration_minutes,activity&order=booking_date.asc,booking_time.asc`),
       serverFetch(`/rest/v1/pilates_sessions?session_date=gte.${today}&select=session_date,time_slot,activity&limit=10000`),
     ]);
     const enrichedPilates = enrichBookingsWithActivities(pilates, sessions);
     const bookings = [
       ...enrichedPilates.map((row) => ({ id: row.id, kind: "pilates", booking_date: row.booking_date, booking_time: row.time_slot, activity: row.activity || "Pilates", can_cancel: bookingChangeWindow(row.booking_date, row.time_slot) })),
-      ...privateLessons.map((row) => ({ id: row.id, kind: "private", booking_date: row.booking_date, booking_time: String(row.booking_time || "").slice(0, 5), activity: row.activity, can_cancel: bookingChangeWindow(row.booking_date, row.booking_time) })),
+      ...privateLessons.map((row) => ({ id: row.id, kind: "private", booking_date: row.booking_date, booking_time: privateLessonTime(row), duration_minutes: row.duration_minutes, activity: row.activity, can_cancel: bookingChangeWindow(row.booking_date, row.booking_time) })),
     ].sort((a, b) => `${a.booking_date} ${a.booking_time}`.localeCompare(`${b.booking_date} ${b.booking_time}`));
     return json({ bookings });
   }
@@ -1307,6 +1321,24 @@ async function handlePost(request) {
     return json({ ok: true });
   }
 
+  if (input.action === "private.availability") {
+    if (!["atlete", "istruttrici"].includes(session.role)) throw new Error("Unauthorized");
+    const date = cleanDate(input.bookingDate), duration = Number(input.durationMinutes);
+    const rule = privateLessonRule(date, "10:00", duration);
+    if (rule) return json({error:rule},400);
+    const rows = await serverFetch(`/rest/v1/private_lesson_bookings?booking_date=eq.${date}&select=booking_time,duration_minutes`);
+    const now = italyClock();
+    const slots = [600,630,660,690].filter(start => start+duration<=720).map(start => {
+      const bookingTime = `${String(Math.floor(start/60)).padStart(2,"0")}:${String(start%60).padStart(2,"0")}`;
+      const occupied = rows.some(row => {
+        const time=String(row.booking_time), other=Number(time.slice(0,2))*60+Number(time.slice(3,5));
+        return other < start+duration && other+Number(row.duration_minutes || 120)>start;
+      });
+      return {booking_time:bookingTime,time_slot:privateLessonTime({booking_time:bookingTime,duration_minutes:duration}),available:!occupied && (date>now.date || (date===now.date && start>now.minutes))};
+    });
+    return json({slots});
+  }
+
   if (input.action === "private.book") {
     requireRole(session, "atlete");
     const code = cleanMembershipCode(input.membershipCode);
@@ -1314,6 +1346,9 @@ async function handlePost(request) {
     const bookingTime = cleanTime(input.bookingTime);
     const requestedActivity = cleanText(input.activity, 120);
     const note = cleanText(input.note, 300);
+    const durationMinutes = Number(input.durationMinutes);
+    const rule = privateLessonRule(bookingDate, bookingTime, durationMinutes);
+    if (rule) return json({error:rule},400);
     if (!code || !bookingDate || !bookingTime || !requestedActivity) return json({ error: "Completa codice tessera, attività, data e orario." }, 400);
     const now = italyClock();
     const bookingMinutes = Number(bookingTime.slice(0, 2)) * 60 + Number(bookingTime.slice(3, 5));
@@ -1327,33 +1362,36 @@ async function handlePost(request) {
     const activity = enrolledActivities.find((item) => item.toLocaleLowerCase("it") === requestedActivity.toLocaleLowerCase("it"));
     if (!activity) return json({ error: "L’attività scelta non risulta nella tua scheda atleta." }, 400);
     try {
-      await serverFetch("/rest/v1/private_lesson_bookings", {
+      await serverFetch("/rest/v1/rpc/book_private_lesson", {
         method: "POST",
-        headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ athlete_id: athlete.id, booking_date: bookingDate, booking_time: bookingTime, activity, note }),
+        body: JSON.stringify({ p_athlete_id: athlete.id, p_booking_date: bookingDate, p_booking_time: bookingTime, p_duration_minutes: durationMinutes, p_activity: activity, p_note: note }),
       });
+    } catch (error) {
+      const occupied = String(error.databaseMessage || error.message || "").includes("Orario già occupato");
+      return json({ error: occupied ? "Questo orario è stato appena occupato. Scegli un altro turno." : "Non è stato possibile salvare la lezione privata. Aggiorna gli orari e riprova." },409);
+    }
+    try {
       await notifyInstructors({
         title: "Nuova lezione privata",
-        body: `${athlete.full_name || "Un’atleta"} ha prenotato ${activity} il ${bookingDate} alle ${bookingTime}.`,
+        body: `${athlete.full_name || "Un’atleta"} ha prenotato ${activity} il ${bookingDate} · ${privateLessonTime({booking_time:bookingTime,duration_minutes:durationMinutes})} (${durationMinutes} minuti).`,
         url: "?open=pilates",
         tag: `lezione-privata-${activity}-${bookingDate}`,
         activities: [activity],
       });
-      return json({ ok: true });
-    } catch {
-      return json({ error: "Questa lezione privata risulta già prenotata." }, 409);
-    }
+    } catch { console.error("Private lesson saved; notification failed"); }
+    return json({ ok: true, booking_time:privateLessonTime({booking_time:bookingTime,duration_minutes:durationMinutes}),duration_minutes:durationMinutes });
   }
 
   if (input.action === "private.list") {
     requireRole(session, "istruttrici");
     const bookingDate = input.bookingDate ? cleanDate(input.bookingDate) : null;
     const dateFilter = bookingDate ? "booking_date=eq." + bookingDate : "booking_date=gte." + italyClock().date;
-    const rows = await serverFetch("/rest/v1/private_lesson_bookings?" + dateFilter + "&select=id,booking_date,booking_time,activity,note,athletes(full_name,membership_code)&order=booking_date.asc,booking_time.asc,created_at.asc");
+    const rows = await serverFetch("/rest/v1/private_lesson_bookings?" + dateFilter + "&select=id,booking_date,booking_time,duration_minutes,activity,note,athletes(full_name,membership_code)&order=booking_date.asc,booking_time.asc,created_at.asc");
     return json({ bookings: rows.map((row) => ({
       id: row.id,
       booking_date: row.booking_date,
-      booking_time: String(row.booking_time || "").slice(0, 5),
+      booking_time: privateLessonTime(row),
+      duration_minutes: row.duration_minutes,
       activity: row.activity,
       note: row.note,
       athlete_name: row.athletes?.full_name || "Atleta non disponibile",
@@ -1404,7 +1442,7 @@ async function handlePost(request) {
       serverFetch(`/rest/v1/pilates_bookings?athlete_id=eq.${cleanUuid(athlete.id)}&select=booking_date,time_slot&order=booking_date.asc`),
       serverFetch(`/rest/v1/payment_history?athlete_id=eq.${cleanUuid(athlete.id)}&select=id,paid_on,activity,amount,period_note&order=paid_on.desc,created_at.desc&limit=5000`),
       serverFetch("/rest/v1/pilates_sessions?select=session_date,time_slot,activity&limit=10000"),
-      serverFetch(`/rest/v1/private_lesson_bookings?athlete_id=eq.${cleanUuid(athlete.id)}&select=booking_date,booking_time,activity&order=booking_date.desc,booking_time.desc`),
+      serverFetch(`/rest/v1/private_lesson_bookings?athlete_id=eq.${cleanUuid(athlete.id)}&select=booking_date,booking_time,duration_minutes,activity&order=booking_date.desc,booking_time.desc`),
     ]);
     const enrichedBookings = enrichBookingsWithActivities(bookings, sessions);
     return json({
@@ -1416,7 +1454,7 @@ async function handlePost(request) {
       packages: subscriptionPackages(athlete, enrichedBookings, attendance, payments),
       payments,
       attendance,
-      bookings: [...enrichedBookings.map(row => ({ booking_date: row.booking_date, time_slot: row.time_slot, activity: row.activity || "Pilates Reformer", kind: "course" })), ...privateLessons.map(row => ({ booking_date: row.booking_date, time_slot: String(row.booking_time || "").slice(0,5), activity: row.activity, kind: "private" }))].sort((a,b) => `${b.booking_date} ${b.time_slot}`.localeCompare(`${a.booking_date} ${a.time_slot}`)),
+      bookings: [...enrichedBookings.map(row => ({ booking_date: row.booking_date, time_slot: row.time_slot, activity: row.activity || "Pilates Reformer", kind: "course" })), ...privateLessons.map(row => ({ booking_date: row.booking_date, time_slot: privateLessonTime(row), duration_minutes: row.duration_minutes, activity: row.activity, kind: "private" }))].sort((a,b) => `${b.booking_date} ${b.time_slot}`.localeCompare(`${a.booking_date} ${a.time_slot}`)),
     });
   }
 
@@ -1458,4 +1496,5 @@ Deno.serve(async (request) => {
     return withCors(request, json({ error: "Operazione non riuscita." }, 400));
   }
 });
+
 
