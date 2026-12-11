@@ -1070,7 +1070,7 @@ async function handlePost(request) {
       const activity = ["Pilates", "Pilates Reformer", "Bungee Fitness", EXTRA_HOOP_ACTIVITY].includes(slot.activity) ? slot.activity : "Pilates";
       if (!sessionDate || sessionDate < italyClock().date) throw new Error("La data di ogni lezione deve essere oggi o futura.");
       if (!startTime || !endTime || endTime <= startTime) throw new Error("L’orario di fine deve essere successivo all’orario di inizio.");
-      return { session_date: sessionDate, start_time: startTime, end_time: endTime, time_slot: `${startTime}–${endTime}`, location, activity, capacity: isExtraHoop(activity) ? null : 5, published_at: new Date().toISOString() };
+      return { session_date: sessionDate, start_time: startTime, end_time: endTime, time_slot: `${startTime}–${endTime}`, location, activity, capacity: isExtraHoop(activity) ? null : activity === "Pilates Reformer" ? 6 : 5, published_at: new Date().toISOString() };
     });
     if (new Set(slots.map((slot) => `${slot.session_date}|${slot.time_slot}`)).size !== slots.length) return json({ error: "Hai inserito due volte la stessa lezione." }, 400);
     const dates = [...new Set(slots.map((slot) => slot.session_date))];
@@ -1094,7 +1094,7 @@ async function handlePost(request) {
     const remaining = Math.max(0, summaries.length - 4);
     const hasExtraHoop = slots.some((slot) => isExtraHoop(slot.activity));
     const title = hasExtraHoop ? "Nuove lezioni e turni straordinari" : "Nuovi turni Pilates";
-    const body = `Nuova programmazione: ${[...new Set(slots.map((slot) => slot.activity))].join(", ")}. ${summaries.slice(0, 4).join("; ")}${remaining ? `; e altre ${remaining} date` : ""}.${hasExtraHoop ? " Le lezioni extra di Cerchio agonistico non hanno limite di posti." : " Massimo 5 posti per turno."}`;
+    const body = `Nuova programmazione: ${[...new Set(slots.map((slot) => slot.activity))].join(", ")}. ${summaries.slice(0, 4).join("; ")}${remaining ? `; e altre ${remaining} date` : ""}.${hasExtraHoop ? " Le lezioni extra di Cerchio agonistico non hanno limite di posti." : " Pilates Reformer: massimo 6 posti per turno; Pilates e Bungee: massimo 5."}`;
     const created = await serverFetch("/rest/v1/app_notifications", {
       method: "POST",
       headers: { Prefer: "return=representation" },
