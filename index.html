@@ -12,10 +12,10 @@
   <meta http-equiv="Expires" content="0">
   <link rel="apple-touch-icon" href="https://ztskaqyudcamdailxdef.supabase.co/functions/v1/aerial-move?asset=app-icon-v2">
   <link rel="icon" type="image/png" href="https://ztskaqyudcamdailxdef.supabase.co/functions/v1/aerial-move?asset=app-icon-v2">
-  <link rel="manifest" href="manifest.webmanifest?v=2026.12.11.93">
+  <link rel="manifest" href="manifest.webmanifest?v=2026.12.11.94">
   <title>Aerial Move</title>
-  <link rel="stylesheet" href="booking-calendar.css?v=2026.12.11.93">
-  <script src="booking-calendar.js?v=2026.12.11.93" defer></script>
+  <link rel="stylesheet" href="booking-calendar.css?v=2026.12.11.94">
+  <script src="booking-calendar.js?v=2026.12.11.94" defer></script>
   <style>
     :root{--ink:#281721;--wine:#311725;--pink:#e64286;--paper:#fffafd;--line:#eadfe6;--muted:#766b72;--good:#198258}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Arial,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}
@@ -41,7 +41,7 @@
 <body>
   <div id="root"></div>
   <script>
-    const APP_VERSION='2026.12.11.93';
+    const APP_VERSION='2026.12.11.94';
     const STORAGE_KEY='aerial_move_session_v2';
     const state={role:'atlete',mode:'login',token:localStorage.getItem(STORAGE_KEY)||sessionStorage.getItem(STORAGE_KEY)||'',profile:null,tab:'home',athletes:[],editing:null,summary:null};
     let quickPaymentContext={athleteId:null,fromAthlete:false,dirty:false};
@@ -522,7 +522,7 @@
     function updatePilatesRowDay(input){const label=input.closest('.field')?.querySelector('.pilates-day');if(label)label.textContent=input.value?formatPilatesDate(input.value).split(' ')[0]:'Giorno automatico'}
     async function publishPilatesSessions(event){event.preventDefault();const message=document.getElementById('pilates-publish-message'),button=document.getElementById('publish-pilates-button'),rows=Array.from(document.querySelectorAll('.pilates-session-row')),sessions=rows.map((row)=>({sessionDate:row.querySelector('.pilates-date').value,activity:row.querySelector('.pilates-activity').value,location:row.querySelector('.pilates-location-input').value.trim(),startTime:row.querySelector('.pilates-start').value,endTime:row.querySelector('.pilates-end').value}));if(!sessions.length){message.innerHTML='<p class="notice error">Aggiungi almeno una lezione.</p>';return}button.disabled=true;message.innerHTML='<p class="notice">Pubblicazione e invio notifiche…</p>';try{const data=await server('pilates.sessions.publish',{sessions}),sent=Number(data.delivery?.sent||0);message.innerHTML='<p class="notice">Programmazione pubblicata. I turni Pilates Reformer sono disponibili anche per gli ospiti; notifica inviata a '+sent+' dispositiv'+(sent===1?'o':'i')+'.</p>';document.getElementById('pilates-session-rows').innerHTML='';addPilatesSessionRow();await loadPilatesProgram()}catch(error){message.innerHTML='<p class="notice error">'+esc(error.message||'Non è stato possibile pubblicare la programmazione.')+'</p>'}finally{button.disabled=false}}
     async function loadPilatesProgram(){const box=document.getElementById('pilates-program-list');if(!box)return;try{const data=await server('pilates.sessions.list'),sessions=data.sessions||[],groups=sessions.reduce((all,session)=>{(all[session.session_date]||(all[session.session_date]=[])).push(session);return all},{});box.innerHTML=sessions.length?'<div class="pilates-week-grid">'+Object.entries(groups).map(([date,items])=>'<section class="pilates-day-card"><div class="pilates-day-card-head"><b>'+esc(formatPilatesDate(date))+'</b><small>'+items.length+' '+(items.length===1?'turno':'turni')+'</small></div>'+items.map((session)=>'<article class="pilates-program-item"><span class="pilates-program-time">'+esc(session.time_slot)+'</span><span class="pilates-program-location">'+esc(session.activity||'Pilates')+' · '+esc(session.location||'Aerial Move · Villa d’Agri')+'</span><button class="pilates-delete" onclick="deletePilatesSession('+session.id+',true)">Elimina</button></article>').join('')+'</section>').join('')+'</div>':'<div class="empty">Non ci sono ancora lezioni future pubblicate.</div>'}catch(error){box.innerHTML='<p class="notice error">'+esc(error.message||'Non è stato possibile caricare la programmazione.')+'</p>'}}
-    function renderPilatesAdmin(){document.getElementById('content').innerHTML='<section class="card" style="max-width:900px"><div class="card-head"><div><p class="eyebrow">PILATES · NUMERO CHIUSO</p><h2>Presenze prenotate</h2></div><button class="small-btn" onclick="openTab(\'pilates-schedule\')">Programma lezioni</button></div><p class="muted">Scegli una data già pubblicata per controllare i turni e le prenotazioni.</p><div class="am-booking-layout" style="margin-top:16px"><div id="pilates-admin-calendar" class="am-cal-host"></div><div class="am-day-panel"><h3 id="pilates-admin-day-title" class="am-day-title">Scegli un giorno</h3><input id="pilates-admin-date" type="hidden"><div id="pilates-admin-list"><p class="am-day-placeholder">Tocca un giorno per vedere attività, orari, posti e persone prenotate.</p></div></div></div></section><section class="card" style="max-width:760px;margin-top:16px"><div class="card-head"><div><p class="eyebrow">LEZIONI PRIVATE</p><h2>Tutte le prossime prenotazioni</h2></div></div><p class="muted">Le lezioni private future vengono mostrate automaticamente, ordinate per data e orario.</p><div id="private-admin-list"><p class="muted">Caricamento lezioni private…</p></div></section>';loadPilatesAdminDates();loadPrivateLessons()}
+    function renderPilatesAdmin(){document.getElementById('content').innerHTML='<section class="card" style="max-width:900px"><div class="card-head"><div><p class="eyebrow">CORSI E LEZIONI PRIVATE</p><h2>Presenze prenotate</h2></div><button class="small-btn" onclick="openTab(\'pilates-schedule\')">Programma lezioni</button></div><p class="muted">Scegli una data per vedere insieme corsi e lezioni private del giorno, con orari e persone prenotate.</p><div class="am-booking-layout" style="margin-top:16px"><div id="pilates-admin-calendar" class="am-cal-host"></div><div class="am-day-panel"><h3 id="pilates-admin-day-title" class="am-day-title">Scegli un giorno</h3><input id="pilates-admin-date" type="hidden"><div id="pilates-admin-list"><p class="am-day-placeholder">Tocca un giorno per vedere corsi, lezioni private e persone prenotate.</p></div></div></div></section><section class="card" style="max-width:760px;margin-top:16px"><div class="card-head"><div><p class="eyebrow">LEZIONI PRIVATE</p><h2>Tutte le prossime prenotazioni</h2></div></div><p class="muted">Le lezioni private future vengono mostrate automaticamente, ordinate per data e orario.</p><div id="private-admin-list"><p class="muted">Caricamento lezioni private…</p></div></section>';loadPilatesAdminDates();loadPrivateLessons()}
     async function loadPilatesAdminDates(preferredDate){const select=document.getElementById('pilates-admin-date'),box=document.getElementById('pilates-admin-list');if(!select)return;try{const data=await server('pilates.sessions.list'),dates=[...new Set((data.sessions||[]).map((row)=>row.session_date))];if(!dates.length){select.innerHTML='<option value="">Nessuna data pubblicata</option>';if(box)box.innerHTML='<p class="muted">Non ci sono ancora turni pubblicati.</p>';return}select.innerHTML=dates.map((date)=>'<option value="'+date+'">'+esc(formatPilatesDate(date))+'</option>').join('');if(preferredDate&&dates.includes(preferredDate))select.value=preferredDate;await loadPilatesAdmin()}catch{select.innerHTML='<option value="">Errore caricamento</option>';if(box)box.innerHTML='<p class="notice error">Non è stato possibile caricare le date Pilates.</p>'}}
     async function loadPilatesAdmin(){const date=document.getElementById('pilates-admin-date')?.value,box=document.getElementById('pilates-admin-list');if(!date||!box)return;box.innerHTML='<p class="muted">Caricamento presenze…</p>';try{const data=await server('pilates.roster',{bookingDate:date}),bySlot=(data.bookings||[]).reduce((all,row)=>{(all[row.time_slot]||(all[row.time_slot]=[])).push(row);return all},{}),sessions=data.sessions||[];box.innerHTML=sessions.length?'<div class="pilates-roster">'+sessions.map((session)=>{const rows=bySlot[session.time_slot]||[];return '<section><div class="card-head"><div><h3>'+esc(session.time_slot)+' · '+rows.length+(session.capacity===null?' prenotati':'/'+Number(session.capacity||5))+'</h3><small class="muted">'+esc(session.activity||'Pilates')+' · '+esc(session.location||'Aerial Move · Villa d’Agri')+'</small></div><button class="danger-btn" onclick="deletePilatesSession('+session.id+')">Elimina turno</button></div>'+(rows.length?rows.map((row)=>{const guest=row.kind==='guest',prefix=guest?'guest-pilates':'pilates';return '<div class="attendance-row"><span><b>'+esc(row.athlete_name)+'</b></span><button id="delete-'+prefix+'-'+row.id+'" onclick="'+(guest?'requestDeleteGuestPilates':'requestDeletePilates')+'('+row.id+')">Elimina prenotazione</button></div>'}).join(''):'<p class="muted">Nessuna prenotazione.</p>')+'</section>'}).join('')+'</div>':'<p class="muted">Nessun turno pubblicato per questa data.</p>'}catch{box.innerHTML='<p class="notice error">Non è stato possibile caricare le presenze Pilates.</p>'}}
     async function deletePilatesSession(id,fromProgram){if(!confirm('Vuoi eliminare questo turno? È possibile solo se non contiene prenotazioni.'))return;try{await server('pilates.sessions.delete',{id});if(fromProgram)await loadPilatesProgram();else await loadPilatesAdminDates()}catch(error){alert(error.message||'Non è stato possibile eliminare il turno.')}}
@@ -530,9 +530,9 @@
     async function deletePilates(id){try{await server('pilates.delete',{id});loadPilatesAdmin()}catch{const button=document.getElementById('delete-pilates-'+id);if(button){button.textContent='Elimina';button.onclick=()=>requestDeletePilates(id)}alert('Non è stato possibile eliminare la prenotazione.')}}
     function requestDeleteGuestPilates(id){const button=document.getElementById('delete-guest-pilates-'+id);if(!button)return;button.textContent='Conferma elimina';button.onclick=()=>deleteGuestPilates(id)}
     async function deleteGuestPilates(id){try{await server('guest.reformer.delete',{id});loadPilatesAdmin()}catch{const button=document.getElementById('delete-guest-pilates-'+id);if(button){button.textContent='Elimina';button.onclick=()=>requestDeleteGuestPilates(id)}alert('Non è stato possibile eliminare la prenotazione ospite.')}}
-    async function loadPrivateLessons(){const box=document.getElementById('private-admin-list');if(!box)return;box.innerHTML='<p class="muted">Caricamento lezioni private…</p>';try{const data=await server('private.list',{upcoming:true}),rows=data.bookings||[];box.innerHTML=rows.length?rows.map((row)=>'<div class="attendance-row"><span><b>'+fmt(row.booking_date)+' · '+esc(row.booking_time)+' · '+esc(row.athlete_name)+'</b><br><small class="muted">'+esc(row.activity)+(row.membership_code?' · Tessera '+esc(row.membership_code):'')+(row.note?' · '+esc(row.note):'')+'</small></span><button id="delete-private-'+row.id+'" onclick="requestDeletePrivate('+row.id+')">Elimina</button></div>').join(''):'<p class="muted">Nessuna lezione privata futura prenotata.</p>'}catch{box.innerHTML='<p class="notice error">Non è stato possibile caricare le lezioni private.</p>'}}
-    function requestDeletePrivate(id){const button=document.getElementById('delete-private-'+id);if(!button)return;button.textContent='Conferma elimina';button.onclick=()=>deletePrivate(id)}
-    async function deletePrivate(id){try{await server('private.delete',{id});loadPrivateLessons()}catch{const button=document.getElementById('delete-private-'+id);if(button){button.textContent='Elimina';button.onclick=()=>requestDeletePrivate(id)}alert('Non è stato possibile eliminare la lezione privata.')}}
+    async function loadPrivateLessons(){const request=++privateListRequest;const box=document.getElementById('private-admin-list');if(!box)return;box.innerHTML='<p class="muted">Caricamento lezioni private…</p>';try{const data=await server('private.list',{upcoming:true}),rows=data.bookings||[];if(request!==privateListRequest||document.getElementById('private-admin-list')!==box)return;box.innerHTML=rows.length?rows.map(row=>privateBookingRow(row)).join(''):'<p class="muted">Nessuna lezione privata futura prenotata.</p>'}catch{if(request===privateListRequest&&document.getElementById('private-admin-list')===box)box.innerHTML='<p class="notice error">Non è stato possibile caricare le lezioni private.</p>'}}
+    function requestDeletePrivate(id,scope='list'){const button=document.getElementById((scope==='day'?'delete-private-day-':'delete-private-')+id);if(!button)return;button.textContent='Conferma elimina';button.onclick=()=>deletePrivate(id)}
+    async function deletePrivate(id){try{await server('private.delete',{id});const date=document.getElementById('pilates-admin-date')?.value;await Promise.all([loadPrivateLessons(),loadPilatesAdminDates(date)])}catch{['list','day'].forEach(scope=>{const button=document.getElementById((scope==='day'?'delete-private-day-':'delete-private-')+id);if(button){button.textContent='Elimina';button.onclick=()=>requestDeletePrivate(id,scope)}});alert('Non è stato possibile eliminare la lezione privata.')}}
     function normalizeMembershipCode(value){return String(value||'').trim().toUpperCase().replace(/\s+/g,'')}
     function athleteAttendance(rows){const attendance=Array.isArray(rows)?rows:[];if(!attendance.length)return '<div class="attendance-history"><h4>Presenze</h4><p class="muted">Non ci sono ancora presenze registrate.</p></div>';return '<div class="attendance-history"><h4>Presenze registrate · '+attendance.length+'</h4><ul>'+attendance.map((item)=>'<li><b>'+esc(item.activity)+'</b><time>'+fmt(item.class_date)+'</time></li>').join('')+'</ul></div>'}
     function athleteBookingHistory(rows,attendance){
@@ -819,41 +819,57 @@ function renderAthletes(){document.getElementById('content').innerHTML=athleteDi
         box.innerHTML=[...groups].map(([activity,slots])=>'<section class="am-course"><h4>'+esc(activity)+'</h4>'+slots.map(pilatesSlotCard).join('')+'</section>').join('')||'<p class="am-day-placeholder">Nessun turno per questa data.</p>';
       }catch(error){if(current())box.innerHTML='<p class="notice error">'+esc(error.message||'Non è stato possibile caricare i turni.')+'</p>'}
     }
+    let adminCalendarRequest=0,adminBookingsRequest=0,privateListRequest=0;
+    function privateBookingRow(row,scope='list'){
+      const day=scope==='day',prefix=day?'delete-private-day-':'delete-private-';
+      return '<div class="attendance-row"><span><b>'+(day?'':esc(fmt(row.booking_date))+' · ')+esc(row.booking_time)+' · '+esc(row.athlete_name)+'</b><br><small class="muted">'+esc(row.activity)+(row.duration_minutes?' · '+Number(row.duration_minutes)+' minuti':'')+(row.membership_code?' · Tessera '+esc(row.membership_code):'')+(row.note?' · '+esc(row.note):'')+'</small></span><button id="'+prefix+Number(row.id)+'" onclick="requestDeletePrivate('+Number(row.id)+',\''+scope+'\')">Elimina</button></div>';
+    }
+    function privateCalendarSessions(bookings){
+      return (bookings||[]).map(row=>({session_date:row.booking_date,start_time:String(row.booking_time||'').slice(0,5),time_slot:row.booking_time,activity:'Lezione privata · '+row.activity,private_booking:true}));
+    }
     async function loadPilatesAdminDates(preferredDate){
       const host=document.getElementById('pilates-admin-calendar'),box=document.getElementById('pilates-admin-list'),input=document.getElementById('pilates-admin-date');
       if(!host||!box||!input)return;
+      const request=++adminCalendarRequest;
       try{
-        const data=await server('pilates.sessions.list');
-        if(document.getElementById('pilates-admin-calendar')!==host)return;
-        BookingCalendar.mount(host,data.sessions||[],{selected:preferredDate||input.value,month:host.dataset.month,controls:'pilates-admin-list',onChange:(date,rows,reason,count)=>{
+        const results=await Promise.allSettled([server('pilates.sessions.list'),server('private.list',{upcoming:true})]);
+        if(request!==adminCalendarRequest||document.getElementById('pilates-admin-calendar')!==host)return;
+        if(results.every(result=>result.status==='rejected'))throw new Error('Non è stato possibile caricare corsi e lezioni private.');
+        const courses=results[0].status==='fulfilled'?(results[0].value.sessions||[]):[],privateRows=results[1].status==='fulfilled'?(results[1].value.bookings||[]):[];
+        BookingCalendar.mount(host,[...courses,...privateCalendarSessions(privateRows)],{selected:preferredDate||input.value,month:host.dataset.month,controls:'pilates-admin-list',onChange:(date,rows,reason,count)=>{
           input.value=date;
           document.getElementById('pilates-admin-day-title').textContent=date?formatPilatesDate(date):'Scegli un giorno';
-          box.innerHTML=date?(rows.length?'<p class="muted">Caricamento prenotazioni…</p>':'<p class="am-day-placeholder">Nessun turno pubblicato per questo giorno.</p>'):(count?'<p class="am-day-placeholder">Tocca un giorno per vedere attività, orari, posti e persone prenotate.</p>':'<p class="am-day-placeholder">Nessun turno futuro pubblicato.</p>');
-          if(date&&rows.length)loadPilatesAdmin();
+          box.innerHTML=date?'<p class="muted">Caricamento corsi e lezioni private…</p>':(count?'<p class="am-day-placeholder">Tocca un giorno per vedere corsi, lezioni private e persone prenotate.</p>':'<p class="am-day-placeholder">Nessun corso o lezione privata futura.</p>');
+          if(!date&&results.some(result=>result.status==='rejected'))box.innerHTML+='<p class="notice error">Alcune prenotazioni non sono state caricate. Riapri la sezione per riprovare.</p>';
+          if(date)loadPilatesAdmin();
           if(reason==='day')BookingCalendar.reveal(box);
         }});
-      }catch(error){box.innerHTML='<p class="notice error">'+esc(error.message||'Non è stato possibile caricare il calendario.')+'</p>'}
+      }catch(error){if(request===adminCalendarRequest&&document.getElementById('pilates-admin-list')===box)box.innerHTML='<p class="notice error">'+esc(error.message||'Non è stato possibile caricare il calendario.')+'</p>'}
+    }
+    function adminCourseCard(session,rows){
+      return '<section class="am-roster-turn"><h4>'+esc(session.activity||'Pilates')+'</h4><div class="am-turn"><div><span class="am-turn-time">'+esc(session.time_slot)+'</span><small class="am-turn-place">'+esc(session.location||'Aerial Move')+'</small><small class="am-turn-availability">'+rows.length+' prenotati'+(session.capacity===null?'':' · '+Math.max(0,Number(session.capacity||5)-rows.length)+' posti disponibili')+'</small></div><button class="small-btn" onclick="deletePilatesSession('+Number(session.id)+')">Elimina turno</button></div>'+(rows.length?rows.map((row)=>{
+        const guest=row.kind==='guest',prefix=guest?'guest-pilates':'pilates';
+        return '<div class="attendance-row"><span><b>'+esc(row.athlete_name)+'</b></span><button id="delete-'+prefix+'-'+Number(row.id)+'" onclick="'+(guest?'requestDeleteGuestPilates':'requestDeletePilates')+'('+Number(row.id)+')">Elimina prenotazione</button></div>';
+      }).join(''):'<p class="am-no-bookings">Nessuna prenotazione.</p>')+'</section>';
     }
     async function loadPilatesAdmin(){
       const date=document.getElementById('pilates-admin-date')?.value,box=document.getElementById('pilates-admin-list');
       if(!date||!box)return;
-      box.innerHTML='<p class="muted">Caricamento prenotazioni…</p>';
+      const request=++adminBookingsRequest;
+      box.innerHTML='<p class="muted">Caricamento corsi e lezioni private…</p>';
       try{
-        const data=await server('pilates.roster',{bookingDate:date});
-        if(document.getElementById('pilates-admin-list')!==box||document.getElementById('pilates-admin-date')?.value!==date)return;
+        const results=await Promise.allSettled([server('pilates.roster',{bookingDate:date}),server('private.list',{bookingDate:date})]);
+        if(request!==adminBookingsRequest||document.getElementById('pilates-admin-list')!==box||document.getElementById('pilates-admin-date')?.value!==date)return;
+        const data=results[0].status==='fulfilled'?results[0].value:{},privateRows=results[1].status==='fulfilled'?(results[1].value.bookings||[]).filter(row=>row.booking_date===date):[];
         const bySlot=(data.bookings||[]).reduce((all,row)=>{(all[row.time_slot]||(all[row.time_slot]=[])).push(row);return all},{});
-        const sessions=data.sessions||[];
-        box.innerHTML=sessions.length?'<div class="am-roster">'+sessions.map((session)=>{
-          const rows=bySlot[session.time_slot]||[];
-          return '<section class="am-roster-turn"><h4>'+esc(session.activity||'Pilates')+'</h4><div class="am-turn"><div><span class="am-turn-time">'+esc(session.time_slot)+'</span><small class="am-turn-place">'+esc(session.location||'Aerial Move')+'</small><small class="am-turn-availability">'+rows.length+' prenotati'+(session.capacity===null?'':' · '+Math.max(0,Number(session.capacity||5)-rows.length)+' posti disponibili')+'</small></div><button class="small-btn" onclick="deletePilatesSession('+session.id+')">Elimina turno</button></div>'+(rows.length?rows.map((row)=>{
-            const guest=row.kind==='guest',prefix=guest?'guest-pilates':'pilates';
-            return '<div class="attendance-row"><span><b>'+esc(row.athlete_name)+'</b></span><button id="delete-'+prefix+'-'+row.id+'" onclick="'+(guest?'requestDeleteGuestPilates':'requestDeletePilates')+'('+row.id+')">Elimina prenotazione</button></div>';
-          }).join(''):'<p class="am-no-bookings">Nessuna prenotazione.</p>')+'</section>';
-        }).join('')+'</div>':'<p class="am-day-placeholder">Nessun turno pubblicato per questa data.</p>';
-      }catch(error){box.innerHTML='<p class="notice error">'+esc(error.message||'Non è stato possibile caricare le prenotazioni.')+'</p>'}
+        const cards=[...(data.sessions||[]).map(session=>({start:String(session.start_time||session.time_slot).slice(0,5),html:adminCourseCard(session,bySlot[session.time_slot]||[])})),...privateRows.map(row=>({start:String(row.booking_time||'').slice(0,5),html:'<section class="am-roster-turn am-private-day"><h4>Lezione privata · '+esc(row.activity)+'</h4>'+privateBookingRow(row,'day')+'</section>'}))].sort((a,b)=>a.start.localeCompare(b.start));
+        const warnings=results.map((result,index)=>result.status==='rejected'?'<p class="notice error">Non è stato possibile caricare '+(index===0?'i corsi':'le lezioni private')+' di questo giorno. Riprova selezionando la data.</p>':'').join('');
+        box.innerHTML=warnings+(cards.length?'<div class="am-roster">'+cards.map(card=>card.html).join('')+'</div>':warnings?'':'<p class="am-day-placeholder">Nessun corso o lezione privata per questa data.</p>');
+      }catch(error){if(request===adminBookingsRequest&&document.getElementById('pilates-admin-list')===box&&document.getElementById('pilates-admin-date')?.value===date)box.innerHTML='<p class="notice error">'+esc(error.message||'Non è stato possibile caricare le prenotazioni.')+'</p>'}
     }
     restore();
   </script>
 </body>
 </html>
+
 
