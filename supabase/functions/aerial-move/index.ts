@@ -450,20 +450,17 @@ function mappedPilatesPayment(activity, payment) {
   if (String(payment?.activity || "").trim().toLowerCase() !== normalizedActivity || !payment?.paid_on) return null;
   const amount = Number(payment.amount);
   if (!Number.isFinite(amount) || amount <= 0) return null;
-  // Le quote promozionali restano pacchetti validi: cambia il prezzo, non il numero di lezioni.
-  if (normalizedActivity === "pilates base") {
-    return { ...payment, months: 1, credits: 6 };
-  }
   if (normalizedActivity === "bungee fly") {
     return { ...payment, months: 2, credits: 8 };
   }
-  if (normalizedActivity !== "pilates plus") return null;
+  if (!["pilates base", "pilates plus"].includes(normalizedActivity)) return null;
+  // Anche Base riconosce i trimestrali/semestrali, mantenendo sei lezioni per mese acquistato.
   const months = Math.abs(amount - 142.5) < 0.001 ? 3
     : Math.abs(amount - 270) < 0.001 ? 6
-    : (Math.abs(amount - 400) < 0.001 || Math.abs(amount - 425) < 0.001) ? 10
+    : normalizedActivity === "pilates plus" && (Math.abs(amount - 400) < 0.001 || Math.abs(amount - 425) < 0.001) ? 10
     : 1;
   const coverage = String(payment.period_note || "").match(/^Copertura (\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2})$/);
-  return { ...payment, months, credits: months * 8, startsOn: coverage?.[1] || payment.paid_on, endsOn: coverage?.[2] || null };
+  return { ...payment, months, credits: months * (normalizedActivity === "pilates base" ? 6 : 8), startsOn: coverage?.[1] || payment.paid_on, endsOn: coverage?.[2] || null };
 }
 
 function pilatesPaymentPlan(activity, payments = []) {
